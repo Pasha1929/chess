@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Catur &amp; Chess960 — Mobile Edition</title>
+  <title>Catur & Chess960 — Mobile Edition</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0f172a">
   <!-- Tailwind CSS -->
@@ -155,7 +155,7 @@
           ♞
         </div>
         <div>
-          <h1 class="text-sm font-extrabold tracking-tight text-white leading-tight">Catur &amp; Chess960</h1>
+          <h1 class="text-sm font-extrabold tracking-tight text-white leading-tight">Catur & Chess960</h1>
           <p class="text-[11px] text-slate-400 leading-tight" id="headerSubtitle">Mode Standar • Offline AI</p>
         </div>
       </div>
@@ -190,7 +190,7 @@
       </button>
     </div>
 
-    <!-- Pengaturan Lawan (Bot 5 Level / 2 Pemain) -->
+    <!-- Pengaturan Lawan (Bot 5 Level / 2 Pemain) & Pilih Warna -->
     <div class="flex items-center gap-2 bg-slate-900/90 border border-slate-800 rounded-2xl p-2">
       <select id="opponentSelect" class="flex-1 bg-slate-800 text-white text-xs font-semibold border border-slate-700 rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
         <option value="bot-1">🤖 Bot Level 1 — Pemula</option>
@@ -200,10 +200,10 @@
         <option value="bot-5">🤖 Bot Level 5 — Master</option>
         <option value="pvp">👥 2 Pemain (Layar Ini)</option>
       </select>
-      <div id="turnBadge" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold whitespace-nowrap">
-        <span id="turnDot" class="w-2.5 h-2.5 rounded-full bg-white shadow"></span>
-        <span id="turnText">Putih</span>
-      </div>
+      <button id="btnPlayerColor" type="button" title="Klik untuk ganti warna bidak kamu" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-xs font-bold whitespace-nowrap transition cursor-pointer">
+        <span id="playerColorDot" class="w-2.5 h-2.5 rounded-full bg-white shadow"></span>
+        <span id="playerColorText">Putih</span>
+      </button>
     </div>
 
     <!-- Bar Info Pemain Atas (Bidak Dimakan) -->
@@ -289,7 +289,7 @@
           <p>Cukup <strong>tap Raja</strong>, lalu <strong>tap Benteng</strong> yang ingin diajak rokade (ditandai kotak garis putus-putus biru). Kamu juga bisa langsung tap petak akhir Raja (g1/c1 atau g8/c8) jika tidak terhalang.</p>
         </div>
         <div class="text-[11px] text-slate-400">
-          <strong>Syarat sah:</strong> Raja &amp; benteng belum pernah bergerak, semua petak di antara posisi awal dan akhir keduanya kosong (kecuali ditempati raja/benteng itu sendiri), dan raja tidak sedang/melewati/berhenti di petak yang diserang lawan.
+          <strong>Syarat sah:</strong> Raja & benteng belum pernah bergerak, semua petak di antara posisi awal dan akhir keduanya kosong (kecuali ditempati raja/benteng itu sendiri), dan raja tidak sedang/melewati/berhenti di petak yang diserang lawan.
         </div>
       </div>
       <button id="btnOkRules" class="w-full mt-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition">
@@ -461,6 +461,7 @@
     let chess960Id = 518; // 518 adalah posisi catur standar
     let backRankSetup = ['R','N','B','Q','K','B','N','R'];
     let flipped = false;
+    let playerColor = 'w'; // 'w' (Putih) | 'b' (Hitam)
 
     let state = null;
     let history = [];
@@ -898,7 +899,7 @@
     }
 
     function triggerBotMoveIfNeeded() {
-      if (gameOver || opponentMode === 'pvp' || state.turn !== 'b') return;
+      if (gameOver || opponentMode === 'pvp' || state.turn === playerColor) return;
       const level = parseInt(opponentMode.split('-')[1], 10);
       botThinking = true;
       document.getElementById('thinkingOverlay').classList.remove('hidden');
@@ -993,20 +994,25 @@
     }
 
     function updateHUD() {
-      // Giliran
-      const turnDot = document.getElementById('turnDot');
-      const turnText = document.getElementById('turnText');
-      if (state.turn === 'w') {
-        turnDot.className = 'w-2.5 h-2.5 rounded-full bg-white shadow';
-        turnText.textContent = 'Putih';
+      // Indikator pilihan warna pemain
+      const colorDot = document.getElementById('playerColorDot');
+      const colorText = document.getElementById('playerColorText');
+      if (playerColor === 'w') {
+        colorDot.className = 'w-2.5 h-2.5 rounded-full bg-white shadow';
+        colorText.textContent = 'Putih';
       } else {
-        turnDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-950 border border-slate-500';
-        turnText.textContent = 'Hitam';
+        colorDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-950 border border-slate-500';
+        colorText.textContent = 'Hitam';
       }
 
-      // Label Pemain Atas/Bawah mengikuti arah putar papan
-      const blackName = opponentMode === 'pvp' ? 'Hitam (P2)' : `Hitam (Bot Lv.${opponentMode.split('-')[1]})`;
-      const whiteName = opponentMode === 'pvp' ? 'Putih (P1)' : 'Putih (Kamu)';
+      // Label Pemain Atas/Bawah mengikuti arah putar papan & warna pilihan
+      const botLabel = `Bot Lv.${opponentMode.split('-')[1]}`;
+      const whiteName = opponentMode === 'pvp'
+        ? 'Putih (P1)'
+        : (playerColor === 'w' ? 'Putih (Kamu)' : `Putih (${botLabel})`);
+      const blackName = opponentMode === 'pvp'
+        ? 'Hitam (P2)'
+        : (playerColor === 'b' ? 'Hitam (Kamu)' : `Hitam (${botLabel})`);
       const topIsWhite = flipped;
 
       document.getElementById('topPlayerLabel').textContent = topIsWhite ? whiteName : blackName;
@@ -1057,7 +1063,7 @@
      * ===================================================================== */
     function handleSquareTap(r, c) {
       if (botThinking || gameOver) return;
-      if (opponentMode !== 'pvp' && state.turn === 'b') return;
+      if (opponentMode !== 'pvp' && state.turn !== playerColor) return;
 
       const clickedPiece = state.board[r][c];
 
@@ -1182,6 +1188,7 @@
       setStatus(gameMode === '960'
         ? `Chess960 #${chess960Id} siap dimainkan! Giliran Putih.`
         : 'Catur Standar siap dimainkan! Giliran Putih.');
+      triggerBotMoveIfNeeded();
     }
 
     function switchMode(mode) {
@@ -1221,15 +1228,21 @@
     document.getElementById('opponentSelect').addEventListener('change', (e) => {
       opponentMode = e.target.value;
       updateHUD();
-      if (!gameOver && opponentMode !== 'pvp' && state.turn === 'b') {
+      if (!gameOver && opponentMode !== 'pvp' && state.turn !== playerColor) {
         triggerBotMoveIfNeeded();
       }
+    });
+
+    document.getElementById('btnPlayerColor').addEventListener('click', () => {
+      playerColor = playerColor === 'w' ? 'b' : 'w';
+      flipped = (playerColor === 'b');
+      startNewGame(backRankSetup);
     });
 
     document.getElementById('btnUndo').addEventListener('click', () => {
       if (history.length === 0 || botThinking) return;
       // Jika melawan Bot, batalkan 2 langkah sekaligus (Bot + Pemain) jika memungkinkan
-      if (opponentMode !== 'pvp' && history.length >= 2 && state.turn === 'w') {
+      if (opponentMode !== 'pvp' && history.length >= 2 && state.turn === playerColor) {
         history.pop();
         state = history.pop();
       } else {
@@ -1272,6 +1285,6 @@
       navigator.serviceWorker.register('./sw.js');
     });
   }
-</script>
+  </script>
 </body>
 </html>
